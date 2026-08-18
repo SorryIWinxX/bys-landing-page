@@ -1,0 +1,223 @@
+---
+import bysLogo from '@/assets/bys-logo.svg?raw';
+---
+
+<section
+	class="welcome"
+	id="welcome"
+	aria-label="Cargando Build Your Software"
+	aria-busy="true"
+	data-welcome
+>
+	<div class="welcome__bg" data-welcome-bg aria-hidden="true"></div>
+	<div
+		class="welcome__mark"
+		id="welcome-logo"
+		data-welcome-logo
+		set:html={bysLogo}
+	/>
+</section>
+
+<style>
+	.welcome {
+		position: fixed;
+		inset: 0;
+		z-index: 60;
+		display: grid;
+		place-items: center;
+		padding: 2rem;
+		pointer-events: auto;
+	}
+
+	.welcome.is-done {
+		pointer-events: none;
+		visibility: hidden;
+	}
+
+	.welcome__bg {
+		position: absolute;
+		inset: 0;
+		background-color: var(--color-neutral-dark);
+	}
+
+	.welcome__mark {
+		position: relative;
+		z-index: 1;
+		width: min(42rem, 92dvh);
+		will-change: transform;
+	}
+
+	.welcome__mark :global(svg) {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+</style>
+
+<style is:global>
+	html.is-welcome-locking {
+		overflow: hidden;
+	}
+</style>
+
+<script>
+	import { gsap } from '@/lib/gsap';
+
+	const GRADIENTS = [
+		{ start: '#FE0303', end: '#3801FE' },
+		{ start: '#FF6A00', end: '#081D62' },
+		{ start: '#FF2D95', end: '#00B7FF' },
+		{ start: '#FE0303', end: '#7B2FFF' },
+		{ start: '#FFD600', end: '#3801FE' },
+		{ start: '#00E5A8', end: '#081D62' },
+	];
+
+	const welcome = document.querySelector<HTMLElement>('[data-welcome]');
+	const welcomeBg = document.querySelector<HTMLElement>('[data-welcome-bg]');
+	const logo = document.querySelector<HTMLElement>('[data-welcome-logo]');
+	const logoSlot = document.querySelector<HTMLElement>('[data-nav-logo-slot]');
+	const brandText = document.querySelector<HTMLElement>('[data-menu-brand-text]');
+	const menuPill = document.querySelector<HTMLElement>('[data-menu-pill]');
+	const frames = logo?.querySelectorAll('.logo-frame');
+
+	if (!welcome || !logo || !logoSlot || !frames?.length) {
+		welcome?.remove();
+	} else {
+		const frameGradients = logo.querySelectorAll(
+			'linearGradient[id^="paint"]:not([id^="paint0"])',
+		);
+		const warmStops = [...frameGradients]
+			.map((gradient) => gradient.querySelector('stop:first-of-type'))
+			.filter(Boolean);
+		const coolStops = [...frameGradients]
+			.map((gradient) => gradient.querySelector('stop:last-of-type'))
+			.filter(Boolean);
+
+		const navRevealTargets = [brandText, menuPill].filter(Boolean);
+
+		const finishWelcome = () => {
+			welcome.setAttribute('aria-busy', 'false');
+			welcome.classList.add('is-done');
+			document.documentElement.classList.remove('is-welcome-locking');
+			logoSlot.removeAttribute('aria-hidden');
+		};
+
+		const placeLogoInNav = () => {
+			logoSlot.appendChild(logo);
+			logo.classList.remove('welcome__mark');
+			gsap.set(logo, { clearProps: 'all' });
+			gsap.set(navRevealTargets, { autoAlpha: 1 });
+			finishWelcome();
+			logo.dispatchEvent(new CustomEvent('bys:logo-ready', { bubbles: true }));
+		};
+
+		document.documentElement.classList.add('is-welcome-locking');
+
+		const mm = gsap.matchMedia();
+
+		mm.add(
+			{
+				reduceMotion: '(prefers-reduced-motion: reduce)',
+				canMotion: '(prefers-reduced-motion: no-preference)',
+			},
+			(context) => {
+				const { reduceMotion } = context.conditions ?? {};
+
+				if (reduceMotion) {
+					gsap.set(frames, { autoAlpha: 1, scale: 1 });
+					placeLogoInNav();
+					return;
+				}
+
+				gsap.set(frames, { autoAlpha: 0, scale: 0.94, svgOrigin: '393.5 222' });
+				gsap.set(navRevealTargets, { autoAlpha: 0 });
+
+				const colorTl = gsap.timeline({
+					paused: true,
+					repeat: -1,
+					defaults: { duration: 1.4, ease: 'sine.inOut' },
+				});
+
+				for (const { start, end } of GRADIENTS.slice(1)) {
+					colorTl.to(warmStops, { attr: { 'stop-color': start }, stagger: 0.015 }, '+=2.2');
+					colorTl.to(coolStops, { attr: { 'stop-color': end }, stagger: 0.015 }, '<');
+				}
+
+				colorTl.to(
+					warmStops,
+					{ attr: { 'stop-color': GRADIENTS[0].start }, stagger: 0.015 },
+					'+=2.2',
+				);
+				colorTl.to(
+					coolStops,
+					{ attr: { 'stop-color': GRADIENTS[0].end }, stagger: 0.015 },
+					'<',
+				);
+
+				const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
+
+				tl.to(frames, {
+					autoAlpha: 1,
+					scale: 1,
+					duration: 0.5,
+					stagger: { each: 0.042, from: 'start' },
+				});
+
+				tl.call(() => {
+					colorTl.play(0);
+				}, undefined, '+=0.35');
+
+				// El logo se encoge y aterriza en el slot del MenuNav.
+				tl.call(() => {
+					colorTl.pause();
+
+					const from = logo.getBoundingClientRect();
+					const to = logoSlot.getBoundingClientRect();
+					const scale = to.width / from.width;
+					const x = to.left + to.width / 2 - (from.left + from.width / 2);
+					const y = to.top + to.height / 2 - (from.top + from.height / 2);
+
+					gsap.set(logo, { transformOrigin: '50% 50%' });
+
+					const land = gsap.timeline({
+						defaults: { ease: 'power3.inOut' },
+						onComplete: placeLogoInNav,
+					});
+
+					land.to(
+						logo,
+						{
+							x,
+							y,
+							scale,
+							duration: 1.05,
+						},
+						0,
+					);
+
+					land.to(
+						welcomeBg,
+						{
+							autoAlpha: 0,
+							duration: 0.5,
+							ease: 'power2.inOut',
+						},
+						0.2,
+					);
+
+					land.to(
+						navRevealTargets,
+						{
+							autoAlpha: 1,
+							duration: 0.45,
+							ease: 'power2.out',
+							stagger: 0.08,
+						},
+						0.55,
+					);
+				}, undefined, '+=1.15');
+			},
+			welcome,
+		);
+	}
+</script>

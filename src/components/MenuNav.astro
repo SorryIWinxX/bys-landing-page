@@ -1,0 +1,248 @@
+---
+import MenuPill from './MenuPill.astro';
+---
+
+<nav class="menu-nav pointer-events-auto w-full" aria-label="Principal" data-menu-nav>
+	<div
+		class="flex min-h-14 items-center justify-between gap-4px-4 py-2.5 md:min-h-16 md:px-6 md:py-2.5"
+	>
+		<div
+			class="menu-nav__brand flex items-center gap-4 backdrop-blur-md rounded-full border px-4"
+			data-menu-brand
+		>
+			<a
+				href="/"
+				class="inline-flex min-w-0 items-center gap-2.5 no-underline"
+				aria-label="Build Your Software"
+			>
+				<span
+					id="nav-logo-slot"
+					class="nav-logo-slot block aspect-787/444 w-11 shrink-0 md:w-32"
+					data-nav-logo-slot
+					aria-hidden="true"
+				></span>
+				<span
+					class="menu-nav__brand-text font-display whitespace-nowrap text-[0.7rem] leading-none tracking-wide md:text-[0.85rem]"
+					data-menu-brand-text
+					aria-hidden="true"
+				>
+					Build Your Software
+				</span>
+			</a>
+		</div>
+		<div class="menu-nav__pill" data-menu-pill>
+			<MenuPill />
+		</div>
+	</div>
+</nav>
+
+<style>
+	.menu-nav {
+		color: var(--menu-fg, var(--color-neutral-light));
+	}
+
+	.menu-nav__brand {
+		border-color: var(--menu-fg, var(--color-neutral-light));
+		transition: border-color 0.35s ease;
+	}
+
+	.menu-nav a {
+		color: var(--menu-fg, var(--color-neutral-light));
+		transition: color 0.35s ease;
+	}
+
+	.menu-nav__brand-text,
+	.menu-nav__pill {
+		opacity: 0;
+	}
+
+	.menu-nav__brand-text :global(.menu-nav__brand-char) {
+		display: inline-block;
+		overflow: hidden;
+		vertical-align: top;
+	}
+
+	.nav-logo-slot > :global(*) {
+		display: block;
+		width: 100%;
+	}
+
+	.nav-logo-slot :global(svg) {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+</style>
+<script>
+	import { gsap, SplitText } from '../lib/gsap';
+
+	const GRADIENTS = [
+		{ start: '#FE0303', end: '#3801FE' },
+		{ start: '#FF6A00', end: '#081D62' },
+		{ start: '#FF2D95', end: '#00B7FF' },
+		{ start: '#FE0303', end: '#7B2FFF' },
+		{ start: '#FFD600', end: '#3801FE' },
+		{ start: '#00E5A8', end: '#081D62' },
+	];
+
+	const brand = document.querySelector<HTMLElement>('[data-menu-brand]');
+	const brandText = document.querySelector<HTMLElement>('[data-menu-brand-text]');
+	const logoSlot = document.querySelector<HTMLElement>('[data-nav-logo-slot]');
+
+	if (brand && brandText) {
+		const fullLabel = 'Build Your Software';
+		const shortLabel = 'BYS';
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		const createTextTimeline = () => {
+			brandText.textContent = fullLabel;
+
+			const split = SplitText.create(brandText, {
+				type: 'chars',
+				charsClass: 'menu-nav__brand-char',
+			});
+
+			// SplitText omite espacios: B,u,i,l,d,Y,o,u,r,S,... → BYS = 0, 5, 9
+			const letters = split.chars.filter(
+				(char) => (char.textContent ?? '').trim() !== '',
+			);
+			const keepChars = new Set([letters[0], letters[5], letters[9]].filter(Boolean));
+			const hideChars = split.chars.filter((char) => !keepChars.has(char));
+
+			hideChars.forEach((char) => {
+				gsap.set(char, { width: (char as HTMLElement).offsetWidth });
+			});
+
+			const tl = gsap.timeline({ paused: true });
+
+			tl.to(hideChars, {
+				width: 0,
+				scale: 0.35,
+				autoAlpha: 0,
+				duration: 0.35,
+				stagger: 0.016,
+				ease: 'power2.inOut',
+				transformOrigin: 'center center',
+			});
+
+			// Estado inicial: BYS
+			tl.progress(1);
+			return tl;
+		};
+
+		const createLogoTimelines = (logo: HTMLElement) => {
+			const frames = logo.querySelectorAll('.logo-frame');
+			const frameGradients = logo.querySelectorAll(
+				'linearGradient[id^="paint"]:not([id^="paint0"])',
+			);
+			const warmStops = [...frameGradients]
+				.map((gradient) => gradient.querySelector('stop:first-of-type'))
+				.filter(Boolean);
+			const coolStops = [...frameGradients]
+				.map((gradient) => gradient.querySelector('stop:last-of-type'))
+				.filter(Boolean);
+
+			const hoverTl = gsap.timeline({ paused: true });
+
+			if (frames.length) {
+				gsap.set(frames, { svgOrigin: '393.5 222' });
+				hoverTl.to(
+					frames,
+					{
+						scale: 1.06,
+						duration: 0.45,
+						stagger: { each: 0.016, from: 'center' },
+						ease: 'power2.out',
+					},
+					0,
+				);
+			}
+
+			const colorTl = gsap.timeline({
+				paused: true,
+				repeat: -1,
+				defaults: { duration: 1.4, ease: 'sine.inOut' },
+			});
+
+			if (warmStops.length && coolStops.length) {
+				for (const { start, end } of GRADIENTS.slice(1)) {
+					colorTl.to(warmStops, { attr: { 'stop-color': start }, stagger: 0.015 }, '+=2.2');
+					colorTl.to(coolStops, { attr: { 'stop-color': end }, stagger: 0.015 }, '<');
+				}
+
+				colorTl.to(
+					warmStops,
+					{ attr: { 'stop-color': GRADIENTS[0].start }, stagger: 0.015 },
+					'+=2.2',
+				);
+				colorTl.to(
+					coolStops,
+					{ attr: { 'stop-color': GRADIENTS[0].end }, stagger: 0.015 },
+					'<',
+				);
+			}
+
+			return { hoverTl, colorTl };
+		};
+
+		const bindBrandHover = (
+			expand: () => void,
+			collapse: () => void,
+		) => {
+			brand.addEventListener('mouseenter', expand);
+			brand.addEventListener('mouseleave', collapse);
+		};
+
+		if (reduceMotion) {
+			brandText.textContent = shortLabel;
+			bindBrandHover(
+				() => {
+					brandText.textContent = fullLabel;
+				},
+				() => {
+					brandText.textContent = shortLabel;
+				},
+			);
+		} else {
+			void document.fonts.ready.then(() => {
+				const textTl = createTextTimeline();
+				let logoHoverTl: ReturnType<typeof gsap.timeline> | null = null;
+				let colorTl: ReturnType<typeof gsap.timeline> | null = null;
+
+				const attachLogo = (logo: HTMLElement) => {
+					if (logoHoverTl) return;
+					const timelines = createLogoTimelines(logo);
+					logoHoverTl = timelines.hoverTl;
+					colorTl = timelines.colorTl;
+				};
+
+				const existingLogo = logoSlot?.querySelector<HTMLElement>('[data-welcome-logo]');
+				if (existingLogo) {
+					attachLogo(existingLogo);
+				} else {
+					document.addEventListener(
+						'bys:logo-ready',
+						((event: Event) => {
+							const logo = event.target;
+							if (logo instanceof HTMLElement) attachLogo(logo);
+						}) as EventListener,
+						{ once: true },
+					);
+				}
+
+				bindBrandHover(
+					() => {
+						textTl.reverse();
+						logoHoverTl?.play();
+						colorTl?.play();
+					},
+					() => {
+						textTl.play();
+						logoHoverTl?.reverse();
+						colorTl?.pause();
+					},
+				);
+			});
+		}
+	}
+</script>

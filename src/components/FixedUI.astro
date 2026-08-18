@@ -1,0 +1,38 @@
+---
+import MenuNav from './MenuNav.astro';
+---
+
+<div class="pointer-events-none fixed inset-x-0 top-0 z-50" data-fixed-ui>
+	<MenuNav />
+</div>
+
+<style is:global>
+	[data-fixed-ui] {
+		--menu-fg: var(--color-neutral-light);
+		--menu-hover-fill: var(--color-neutral-light);
+		--menu-hover-fg: var(--color-neutral-dark);
+	}
+
+	[data-fixed-ui].is-on-light {
+		--menu-fg: var(--color-neutral-dark);
+		--menu-hover-fill: var(--color-neutral-dark);
+		--menu-hover-fg: var(--color-neutral-light);
+	}
+
+	[data-fixed-ui] .bys-logo path[fill="white"],
+	[data-fixed-ui] #paint0_linear_181_2498 stop {
+		transition: fill 0.35s ease, stop-color 0.35s ease;
+	}
+
+	[data-fixed-ui].is-on-light .bys-logo path[fill="white"] {
+		fill: var(--color-neutral-dark);
+	}
+
+	[data-fixed-ui].is-on-light #paint0_linear_181_2498 stop:first-of-type {
+		stop-color: var(--color-neutral-dark);
+	}
+
+	[data-fixed-ui].is-on-light #paint0_linear_181_2498 stop:last-of-type {
+		stop-color: #3a3a3a;
+	}
+</style>

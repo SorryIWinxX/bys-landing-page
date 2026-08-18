@@ -1,0 +1,454 @@
+---
+import heroDrawLineRaw from "@/assets/hero-draw-line.svg?raw";
+import ideaIconRaw from "@/assets/idea-icon.svg?raw";
+---
+
+<section
+  id="inicio"
+  class="hero relative flex min-h-dvh flex-col justify-center overflow-x-clip px-4 pb-16 pt-14 md:px-6 md:pt-16"
+  aria-labelledby="hero-title"
+>
+  <div class="mx-auto w-full max-w-7xl perspective-midrange">
+    <h1
+      id="hero-title"
+      class="text-balance text-5xl font-bold leading-[0.95] tracking-tighter text-neutral-light sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl"
+    >
+      <span
+        class="data-hero-transformamos inline-block cursor-default overflow-visible pe-[0.15em]"
+        >Transformamos</span
+      >
+      <span
+        class="data-hero-ideas inline-flex items-center"
+        data-hero-ideas
+        aria-label="ideas"
+      >
+        <span class="whitespace-pre" aria-hidden="true">{" "}</span>
+        <span
+          class="data-hero-ideas-icon inline-flex h-[1.15em] w-[1.15em] shrink-0 items-center justify-center overflow-visible"
+          data-hero-ideas-icon
+          aria-hidden="true"
+          set:html={ideaIconRaw}
+        />
+        <span class="data-hero-deas" aria-hidden="true">deas</span>
+      </span>
+      {" "}en{" "}
+	  <span
+        class="flair flair--4b"
+        data-hero-flair
+        aria-hidden="true"
+      ></span>
+      <span class="data-hero-soluciones"> soluciones</span> de{" "}
+      <span class="data-hero-inteligentes">software inteligentes</span>
+    </h1>
+  </div>
+  <div
+    class="hero-draw-line"
+    aria-hidden="true"
+    set:html={heroDrawLineRaw}
+  />
+</section>
+
+<style>
+  .hero-draw-line {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .hero-draw-line :global(.hero-draw-line__svg) {
+    position: absolute;
+    left: 70%;
+    top: 165%;
+    width: min(120vh, 50vw);
+    max-width: none;
+    height: auto;
+    transform: translate(-50%, -35%) rotate(90deg);
+    transform-origin: center;
+    opacity: 0.9;
+  }
+
+  .hero-draw-line :global(#hero-draw-template),
+  .hero-draw-line :global(#hero-draw-path) {
+    fill: none;
+  }
+
+  .hero-draw-line :global(#hero-draw-template) {
+    stroke: rgb(56 132 255 / 0.18);
+    stroke-width: 20;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .hero-draw-line :global(#hero-draw-path) {
+    stroke: #3884ff;
+    stroke-width: 40;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    visibility: hidden;
+  }
+
+  @media (min-width: 768px) {
+    .hero-draw-line :global(.hero-draw-line__svg) {
+      left: 50%;
+      top: 80%;
+      transform: translate(-50%, -30%) rotate(0deg);
+      width: min(200vh, 100vw);
+    }
+
+    .hero-draw-line :global(#hero-draw-path) {
+      stroke-width: 40;
+    }
+  }
+
+  :global(.data-hero-transformamos .hero-char) {
+    display: inline-block;
+    overflow: visible;
+    /* Advance width < ink; la S (y curvas) necesitan aire o background-clip las corta. */
+    padding-inline: 0.14em;
+    margin-inline: -0.14em;
+    transform-style: preserve-3d;
+    font-kerning: none;
+    text-rendering: optimizeSpeed;
+  }
+
+  .data-hero-transformamos,
+  .data-hero-deas {
+    --grad-from: rgb(56, 132, 255);
+    --grad-to: rgb(140, 210, 255);
+  }
+
+  :global(.data-hero-transformamos .hero-char.is-gradient),
+  .data-hero-deas {
+    background-image: radial-gradient(
+      circle at center,
+      var(--grad-from) 0%,
+      var(--grad-to) 100%
+    );
+    background-size: var(--grad-size, 100%) 100%;
+    background-position: var(--grad-pos, 0) 0;
+    background-repeat: no-repeat;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .data-hero-deas {
+    display: inline-block;
+    overflow: visible;
+    padding-inline: 0.06em 0.14em;
+    margin-inline-start: -0.02em;
+  }
+
+  .data-hero-ideas-icon :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .data-hero-ideas-icon {
+    margin-inline: 0.02em -0.1em;
+  }
+
+  .data-hero-software {
+    height: 1em;
+    vertical-align: baseline;
+  }
+
+  .data-hero-software :global(.hero-software__svg) {
+    display: block;
+    height: 100%;
+    width: auto;
+    overflow: visible;
+  }
+
+  .data-hero-software :global(.hero-software__text) {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: inherit;
+    letter-spacing: -0.05em;
+    fill: currentColor;
+    dominant-baseline: alphabetic;
+  }
+
+  .flair {
+    display: inline-block;
+    vertical-align: -0.15em;
+    width: 0.95em;
+    height: 0.95em;
+    margin-inline: 0.12em 0.06em;
+    cursor: grab;
+    touch-action: none;
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-position: center;
+    will-change: transform;
+  }
+
+  .flair:active {
+    cursor: grabbing;
+  }
+
+  .flair--4b {
+    background-image: url(https://assets.codepen.io/16327/ui-flair-4.png);
+  }
+</style>
+
+<script>
+  import {
+    Draggable,
+    DrawSVGPlugin,
+    gsap,
+    MorphSVGPlugin,
+    SplitText,
+  } from "../lib/gsap";
+
+  const heroTitle = document.querySelector("#hero-title");
+  const heroSection = document.querySelector<HTMLElement>(".hero");
+  const heroDrawPath =
+    heroSection?.querySelector<SVGPathElement>("#hero-draw-path");
+  const reduceMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  const heroTransformamos = document.querySelector<HTMLElement>(
+    ".data-hero-transformamos",
+  );
+  const heroDeas = document.querySelector<HTMLElement>(".data-hero-deas");
+  const ideasIcon = document.querySelector<HTMLElement>(
+    "[data-hero-ideas-icon]",
+  );
+  const morphPath = ideasIcon?.querySelector<SVGPathElement>("#morph");
+  const colorEls = [heroTransformamos, heroDeas].filter(
+    (el): el is HTMLElement => el != null,
+  );
+
+  gsap.to(heroTitle, {
+    scrollTrigger: {
+      trigger: heroTitle,
+      start: "top top",
+      end: "bottom top",
+      scrub: true,
+    },
+    opacity: 0,
+  });
+
+  if (heroDrawPath && DrawSVGPlugin) {
+    if (reduceMotion) {
+      gsap.set(heroDrawPath, {
+        visibility: "visible",
+        drawSVG: "0% 100%",
+      });
+    } else {
+      gsap.set(heroDrawPath, {
+        visibility: "visible",
+        drawSVG: "0% 0%",
+      });
+
+      gsap.to(heroDrawPath, {
+        drawSVG: "0% 100%",
+        ease: "none",
+        scrollTrigger: {
+          trigger: heroSection ?? "#inicio",
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
+    }
+  }
+
+  if (heroTransformamos) {
+    const split = SplitText.create(heroTransformamos, {
+      type: "chars",
+      charsClass: "hero-char",
+      tag: "span",
+    });
+    const chars = split.chars.filter(
+      (char) => (char.textContent ?? "").trim() !== "",
+    );
+
+    const syncGradientSlices = () => {
+      const wordRect = heroTransformamos.getBoundingClientRect();
+
+      chars.forEach((char) => {
+        const el = char as HTMLElement;
+        const rect = el.getBoundingClientRect();
+        el.style.setProperty("--grad-size", `${wordRect.width}px`);
+        el.style.setProperty("--grad-pos", `${wordRect.left - rect.left}px`);
+      });
+    };
+
+    gsap.set(chars, {
+      transformOrigin: "50% 50%",
+      transformPerspective: 600,
+      rotationY: 0,
+    });
+
+    void document.fonts.ready.then(syncGradientSlices);
+    window.addEventListener("resize", syncGradientSlices);
+
+    let flipTl: gsap.core.Timeline | null = null;
+    const stagger = 0.045;
+    const flipIn = 0.22;
+    const flipOut = 0.28;
+    const hold = 0.4;
+
+    const resetChars = () => {
+      chars.forEach((char) => char.classList.remove("is-gradient"));
+      gsap.set(chars, { rotationY: 0 });
+    };
+
+    const playFlip = () => {
+      if (flipTl?.isActive()) return;
+
+      flipTl?.kill();
+      resetChars();
+      syncGradientSlices();
+
+      flipTl = gsap.timeline({
+        onComplete: resetChars,
+      });
+
+      chars.forEach((char, i) => {
+        const start = i * stagger;
+
+        flipTl!
+          .to(
+            char,
+            { rotationY: 90, duration: flipIn, ease: "power2.in" },
+            start,
+          )
+          .add(() => char.classList.add("is-gradient"), start + flipIn)
+          .to(
+            char,
+            { rotationY: 0, duration: flipOut, ease: "power2.out" },
+            start + flipIn,
+          );
+      });
+
+      const reverseStart =
+        (chars.length - 1) * stagger + flipIn + flipOut + hold;
+
+      chars.forEach((char, i) => {
+        const start = reverseStart + i * stagger;
+
+        flipTl!
+          .to(
+            char,
+            { rotationY: -90, duration: flipIn, ease: "power2.in" },
+            start,
+          )
+          .add(() => char.classList.remove("is-gradient"), start + flipIn)
+          .to(
+            char,
+            { rotationY: 0, duration: flipOut, ease: "power2.out" },
+            start + flipIn,
+          );
+      });
+    };
+
+    heroTransformamos.addEventListener("mouseenter", playFlip);
+  }
+
+  const palettes = {
+    lightning: ["rgb(56, 132, 255)", "rgb(140, 210, 255)"],
+    rocket: ["rgb(168, 85, 247)", "rgb(236, 72, 153)"],
+    bulb: ["rgb(255, 230, 80)", "rgb(255, 196, 0)"],
+  } as const;
+
+  if (ideasIcon && morphPath && MorphSVGPlugin) {
+    const stop0 = ideasIcon.querySelector<SVGStopElement>(
+      "#idea-grad stop:nth-child(1)",
+    );
+    const stop1 = ideasIcon.querySelector<SVGStopElement>(
+      "#idea-grad stop:nth-child(2)",
+    );
+
+    gsap.set(morphPath, { transformOrigin: "50% 50%" });
+
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const tl = gsap.timeline({
+        defaults: { duration: 2, ease: "expo.inOut" },
+        repeat: -1,
+      });
+
+      const morphTo = (shapeId: string, colors: readonly [string, string]) => {
+        const at = tl.duration();
+        tl.to(morphPath, { morphSVG: shapeId }, at);
+        if (stop0 && stop1) {
+          tl.to(stop0, { attr: { "stop-color": colors[0] } }, at);
+          tl.to(stop1, { attr: { "stop-color": colors[1] } }, at);
+        }
+        if (colorEls.length) {
+          tl.to(
+            colorEls,
+            { "--grad-from": colors[0], "--grad-to": colors[1] },
+            at,
+          );
+        }
+      };
+
+      morphTo("#rocket", palettes.rocket);
+      morphTo("#bulb", palettes.bulb);
+      morphTo("#lightning", palettes.lightning);
+    }
+  }
+
+  const heroSoftware = document.querySelector<HTMLElement>("[data-hero-software]");
+  const heroSoftwareSvg =
+    heroSoftware?.querySelector<SVGSVGElement>(".hero-software__svg");
+  const heroSoftwareText =
+    heroSoftwareSvg?.querySelector<SVGTextElement>(".hero-software__text");
+
+  const syncSoftwareSvg = () => {
+    if (!heroSoftwareSvg || !heroSoftwareText) return;
+
+    const { x, y, width, height } = heroSoftwareText.getBBox();
+    heroSoftwareSvg.setAttribute(
+      "viewBox",
+      `${x} ${y} ${width} ${height}`,
+    );
+  };
+
+  if (heroSoftwareSvg && heroSoftwareText) {
+    void document.fonts.ready.then(syncSoftwareSvg);
+    window.addEventListener("resize", syncSoftwareSvg);
+  }
+
+  const heroFlair = document.querySelector<HTMLElement>("[data-hero-flair]");
+
+  if (heroFlair) {
+    gsap.set(heroFlair, { transformOrigin: "50% 50%" });
+
+    let flipTween: gsap.core.Tween | null = null;
+
+    if (!reduceMotion) {
+      flipTween = gsap.to(heroFlair, {
+        rotation: "+=90",
+        duration: 0.45,
+        ease: "power2.inOut",
+        repeat: -1,
+        repeatDelay: 2.4,
+      });
+    }
+
+    Draggable.create(heroFlair, {
+      type: "x,y",
+      inertia: true,
+      bounds: heroSection ?? window,
+      edgeResistance: 0.85,
+      onPress() {
+        flipTween?.pause();
+      },
+      onDragEnd() {
+        if (!this.tween) flipTween?.resume();
+      },
+      onThrowComplete() {
+        flipTween?.resume();
+      },
+    });
+  }
+</script>
